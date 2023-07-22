@@ -79,9 +79,9 @@ for (int i = 0; i < steps; i++)
 
 A directory called `data` should have been created before running the code, and the values of $u$ every 100 timesteps will have been written there. This can now be plotted through any other software:
 
+![](https://github.com/fcaballerop/cuPSS/blob/main/img/diffusion_det.gif)
 
-
-See here for full code.
+See [here](https://github.com/fcaballerop/cuPSS/blob/main/examples/diffusion.cpp) for full code.
 
 ### Adding nonlinearities
 
@@ -115,9 +115,13 @@ The first argument is the field we're adding the term to, in this case `phi`. Th
 
 The rest of the code is as in the previous example. If we initialize with a random small noise, and run it, we would obtain something like this:
 
+![](https://github.com/fcaballerop/cuPSS/blob/main/img/modelb.gif)
+
+See [here](https://github.com/fcaballerop/cuPSS/blob/main/examples/modelb.cpp) for the full code.
+
+### Static fields
 
 
-See here for the full code.
 
 ### Adding noise
 
