@@ -21,3 +21,17 @@ where each $F_i$ represents the time evolution of each field $\phi_i$, and we al
 Nonlinearities are calculated pseudospectrally to avoid explicitly calculating convolutions in Fourier space. 
 
 See tutorials for example on how to write solvers using cuPSS.
+
+### How does it solve equations?
+
+The equations are integrated in time by simple Euler steps in Fourier space. Linear terms can be integrated through forward or backward steps. Nonlinear terms are integrated through forward steps. Nonlinear terms are integrated pseudospectrally, meaning, each field that is multiplied in the nonlinear term will be transformed back to real space, then the nonlinearity is computed by multiplying its components in real space, and then the result is transformed back to real space. Before the first transformation to real space, fields are dealiased. Explicitly, a nonlinear term of the form $\partial_t \phi = \ldots + L \prod_i \phi_i$, with some operator $L$ applied to the whole term is calculated in Fourier space as:
+
+$$
+\frac{\phi_{t+\Delta t}(k) - \phi_t(k)}{\Delta t} = \ldots + \tilde L \mathcal F\left[\prod_i \mathcal F^{-1}[\phi_i]\right]
+$$
+
+where $\mathcal F$ and $\mathcal F^{-1}$ are forward and backward Fourier transforms respectively. For instance, a second order nonlinearity of the form $\partial_t\phi(r,t) = \ldots + \nabla^2\left((\nabla\phi)^2\right)$ would be calculated as
+
+$$
+\frac{\phi_{t+\Delta t}(k) - \phi_t(k)}{\Delta t} = \ldots - k^2 \mathcal F\left[\mathcal F^{-1}[i k \phi]^2\right]
+$$
