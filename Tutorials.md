@@ -119,9 +119,87 @@ The rest of the code is as in the previous example. If we initialize with a rand
 
 See [here](https://github.com/fcaballerop/cuPSS/blob/main/examples/modelb.cpp) for the full code.
 
-### Static fields
+### Static fields (Cahn-Hilliard + flow)
 
+Some problems involve fields that do not follow a dynamic equation of the form $\partial_t\psi = \ldots$, but are simply defined statically through the rest of the fields: $\psi = F[\lbrace\phi_i\rbrace,\lbrace\psi_i\rbrace]$.
 
+This can be done by creating a field with `false` in its second argument:
+
+```
+system.createField("field_name", false);
+```
+
+To this field we can add terms or implicit terms as for a dynamic field, and its value will be assigned each time step according to
+
+$$
+\psi(k,t)\left(\sum \text{ implicit terms}\right) = \sum \text{ explicit terms}
+$$
+
+If there are no implicit terms, then the parenthesis on the l.h.s. is implicitly $1$. We can illustrate it with an example, we will consider a Cahn-Hilliard equation, as in the previous section, but now coupled to a flow $v$. This flow is assumed to have a very low Reynolds' number and thus we approximate it as the Stokes' solution to the Navier-Stokes' equation:
+
+$$
+\begin{aligned}
+\partial_t\phi(x,t) = \nabla^2\left(a\phi+b\phi^3 - K \nabla^2\phi\right)
+0 = \eta\nabla^2 v - \nabla P + \nabla\cdot\sigma
+\end{aligned}
+$$
+
+where $\sigma$ is the stress created by gradients of density $nabla\phi$. The flow $v$ is assumed as well to be incompressible, which allows to eliminate the pressure $P$ and formally solve $v$ in Fourier space:
+
+$$
+v_i(k) = \frac{1}{\eta k^2}\left(\delta_{ij} - \frac{k_i k_j}{k^2}\right)\partial_k\sigma_{jk}
+$$
+
+This equation defines the value of $v_i$ as a static field. The solver can implement this by first creating a number of static fields that will be useful
+
+```
+system.createField("iqxphi", false);// gradient of phi in x
+system.createField("iqyphi", false);// gradient of phi in y
+system.createField("sigxx", false); // stress tensor (xx component)
+system.createField("sigxy", false); // stress tensor (xy component)
+system.createField("vx", false);    // flow (x component)
+system.createField("vy", false);    // flow (y component)
+system.createField("wxy", false);   // vorticity
+system.createField("phi", true);    // density field
+```
+
+The gradients of phi and vorticity can be defined simply
+```
+system.createTerm("iqxphi", {{1.0f, 0, 1, 0, 0}}, {"phi"});
+system.createTerm("iqyphi", {{1.0f, 0, 0, 1, 0}}, {"phi"});
+
+system.createTerm("wxy", {{0.5f, 0, 1, 0, 0}}, {"vy"});
+system.createTerm("wxy", {{-0.5f, 0, 0, 1, 0}}, {"vx"});
+```
+
+The stress components can be written by expanding the divergence of the stress $\partial_j\sigma_{ij} = \phi\partial_i\mu$, which creates the following terms
+
+```
+system.createTerm("sigxx", {{-ka/2.0f}}, {"iqxphi", "iqxphi"});
+system.createTerm("sigxx", {{ka/2.0f}}, {"iqyphi", "iqyphi"});
+system.createTerm("sigxy", {{-ka}}, {"iqxphi", "iqyphi"});
+```
+
+Finally, expanding the equation for the flow written above, we can write its terms as follows:
+
+```
+system.fields[4]->implicit.push_back({eta, 1, 0, 0, 0});
+system.fields[5]->implicit.push_back({eta, 1, 0, 0, 0});
+pres iqx = {1.0f, 0, 1, 0, 0};
+pres iqy = {1.0f, 0, 0, 1, 0};
+pres miqy = {-1.0f, 0, 0, 1, 0};
+pres miqy3 = {-1.0f, 0, 0, 3, 2};
+pres iqx3 = {1.0f, 0, 3, 0, 2};
+pres iqx2iqy = {1.0f, 0, 2, 1, 2};
+pres miqxiqy2 = {-1.0f, 0, 1, 2, 2};
+pres iqxiqy2 = {1.0f, 0, 1, 2, 2};
+system.createTerm("vx", {iqx, iqx3, miqxiqy2}, {"sigxx"});
+system.createTerm("vx", {iqy, iqx2iqy, iqx2iqy}, {"sigxy"});
+system.createTerm("vy", {miqy, miqy3, iqx2iqy}, {"sigxx"});
+system.createTerm("vy", {iqx, iqxiqy2, iqxiqy2}, {"sigxy"});
+```
+
+See a full version of this code [here](https://github.com/fcaballerop/cuPSS/blob/main/examples/modelh.cpp).
 
 ### Adding noise
 
