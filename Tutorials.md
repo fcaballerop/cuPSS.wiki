@@ -83,7 +83,7 @@ A directory called `data` should have been created before running the code, and 
 
 See [here](https://github.com/fcaballerop/cuPSS/blob/main/examples/diffusion.cpp) for full code.
 
-### Adding nonlinearities
+### Adding nonlinearities (Cahn-Hilliard equation)
 
 This example will run through the integration of the Cahn-Hilliard equation to illustrate how to include nonlinear terms. The equation, in real and Fourier space, is as follows
 
