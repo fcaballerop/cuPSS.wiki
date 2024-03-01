@@ -229,6 +229,7 @@ The initial `dt` will be interpreted as a time derivative. For nondynamic terms,
 
 ```field_name *implicit factors = rest of terms```
 
+Reserved terms for wavelength forms are `q`, so that `-q^2` would represent a Laplacian, `iqx` and `iqy` are Fourier transform of derivatives w.r.t. $x$ and $y$, and `1/q` represents a $1/|q|$.
 For example, our solver for model B as written above becomes
 
 ```
@@ -268,3 +269,22 @@ system.addEquation("sigxy = - ka *iqxphi * iqyphi");
 system.addEquation("vx * (friction + eta*q^2) = (iqx + iqx^3*1/q^2 - iqx*iqy^2*1/q^2) * sigxx + (iqy + iqx^2* iqy*1/q^2 + iqx^2*iqy*1/q^2) * sigxy");
 system.addEquation("vy * (friction + eta*q^2) = (iqx + iqx*iqy^2*1/q^2 + iqx*iqy^2*1/q^2) * sigxy + (-iqy - iqy^3*1/q^2 + iqx^2*iqy*1/q^2) * sigxx");
 ```
+
+**Caveats of the parser**
+
+Parameters should not have any reserved terms for wavelength forms, "q", "iqx", "iqy" and "1/q", and of course parameters and fields should not share names.
+
+Parenthesis can be used to group prefactors, but not fields, and only one set of parenthesis can be used per term, so, as in the example above,
+```+ ( a *q^2 + k*q^4)*phi```
+is correct. But
+```+ ( a * q^2 + b*q^2 * phi) * phi```
+wouldn't work.
+
+Likewise,
+```+ k * (a*q^2 + k*q^4)*phi```
+should be rewritten as
+``` + (k*a*q^2 + k*k*q^4)*phi```
+
+So everything in the parenthesis is interpreted as a sum of prefactors, and only the `+` or `-` sign is used from outside the parenthesis.
+
+Parameters cannot be divided. If a term is of the form `a/b * field`, define a parameter `addParameter("invb", 1.0f/b);` and then write `a*invb*field`.
