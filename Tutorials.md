@@ -214,3 +214,57 @@ system.fields[i]->noise_amplitude = pres;
 So far only `GaussianWhite` is supported as a noise type, which mean the noise on the equation, as can be read here, has delta correlations in space and time. The `noise_amplitude` member is a prefactor structure that is multiplied to the noise each timestep. For instance, a conserved noise, with variance $\langle \eta(k,\omega)\eta(k',\omega')\rangle = 2Dk^2\delta(k+k')\delta(\omega+\omega')$ can be modeled with a `noise_amplitude = {D, 1, 0, 0, 0}`.
 
 ### Boundary conditions
+
+### Parser
+
+A simpler way to introduce equations is offered through a parser in the `evolver` class. See `examples/modelh_parser.cpp` and `examples/modelb_parser.cpp`.
+
+To use it, one must first introduce all numerical parameters through the function `evolver::addParameter(std::string, float)`, which takes the parameter name and value. 
+
+Equations can be added through `evolver::addEquation(std::string)`. For dynamic fields, the equation string must be of the form
+
+```dt field_name + linear terms of field_name = rest of the terms```
+
+The initial `dt` will be interpreted as a time derivative. For nondynamic terms, they can be written as 
+
+```field_name *implicit factors = rest of terms```
+
+For example, our solver for model B as written above becomes
+
+```
+system.createField("phi", true);
+
+system.addParameter("a", -1.0f);
+system.addParameter("b",  1.0f);
+system.addParameter("k",  4.0f);
+
+system.addEquation("dt phi + (a*q^2 + k*q^4) * phi = -b * q^2 *phi^3");
+```
+
+The solver for model H becomes as written above becomes
+
+```
+system.createField("phi", true);
+system.createField("iqxphi", false);
+system.createField("iqyphi", false);
+system.createField("sigxx", false);
+system.createField("sigxy", false);
+system.createField("vx", false);
+system.createField("vy", false);
+
+system.addParameter("a", -1.0f);
+system.addParameter("b", 1.0f);
+system.addParameter("k", 4.0f);
+system.addParameter("eta", 1.0f);
+system.addParameter("friction", 0.0f);
+system.addParameter("ka", 4.0f);
+
+system.addEquation("dt phi + ( a *q^2 + k*q^4)*phi= - b* q^2* phi^3 -vx*iqxphi - vy*iqyphi");
+system.addEquation("iqxphi = iqx*phi");
+system.addEquation("iqyphi = iqy*phi");
+system.addEquation("sigxx = - 0.5*ka *iqxphi * iqxphi + 0.5*ka*iqyphi*iqyphi");
+system.addEquation("sigxy = - ka *iqxphi * iqyphi");
+
+system.addEquation("vx * (friction + eta*q^2) = (iqx + iqx^3*1/q^2 - iqx*iqy^2*1/q^2) * sigxx + (iqy + iqx^2* iqy*1/q^2 + iqx^2*iqy*1/q^2) * sigxy");
+system.addEquation("vy * (friction + eta*q^2) = (iqx + iqx*iqy^2*1/q^2 + iqx*iqy^2*1/q^2) * sigxy + (-iqy - iqy^3*1/q^2 + iqx^2*iqy*1/q^2) * sigxx");
+```
