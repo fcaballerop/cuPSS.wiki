@@ -33,5 +33,5 @@ $$
 where $\mathcal F$ and $\mathcal F^{-1}$ are forward and backward Fourier transforms respectively. For instance, a second order nonlinearity of the form $\partial_t\phi(r,t) = \ldots + \nabla^2\left((\nabla\phi)^2\right)$ would be calculated as
 
 $$
-\frac{\phi_{t+\Delta t}(k) - \phi_t(k)}{\Delta t} = \ldots - k^2 \mathcal F\left[\mathcal F^{-1}[i k \phi]^2\right]
+\frac{\phi_{t+\Delta t}(k) - \phi_t(k)}{\Delta t} = \ldots - k^2 \mathcal F\left[\mathcal F^{-1}[i k \phi_t]^2\right]
 $$
