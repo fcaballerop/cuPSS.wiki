@@ -287,4 +287,4 @@ should be rewritten as
 
 So everything in the parenthesis is interpreted as a sum of prefactors, and only the `+` or `-` sign is used from outside the parenthesis.
 
-Parameters cannot be divided. If a term is of the form `a/b * field`, define a parameter `addParameter("invb", 1.0f/b);` and then write `a*invb*field`.
+Parameters and numbers can be divided only if written as `1/parameter`. If a term has a prefactor of the form `a/b * field`, it must be written as `a*1/b*field`.
