@@ -35,3 +35,48 @@ where $\mathcal F$ and $\mathcal F^{-1}$ are forward and backward Fourier transf
 $$
 \frac{\phi_{t+\Delta t}(k) - \phi_t(k)}{\Delta t} = \ldots - k^2 \mathcal F\left[\mathcal F^{-1}[i k \phi_t]^2\right]
 $$
+
+## Installation
+
+### Dependencies
+
+cuPSS relies on FFTW3 and several of the standard CUDA toolkit libraries. Install FFTW3 with single floating point precision. Download from fftw3's website [here](https://www.fftw.org/download.html). Decompress in a directory and run
+
+```
+./configure --enable-float
+make
+sudo make install
+```
+
+To install the CUDA toolkit, follow the instructions in [their website](https://developer.nvidia.com/cuda-toolkit)
+
+Make sure the toolkit installed matches the version of the NVIDIA drivers. CUDA will work and run sometimes with mismatching versions, without making it clear there are any errors. Run `nvidia-smi` to check the CUDA Version, on the top right, and download the matching CUDA toolkit.
+
+A piece of cuPSS relies on the standard `filesystem` header file to create data directories. This is standard in c++17 and beyond, so compile cuPSS solvers under this standard.
+
+### Quickstart
+
+Once the dependencies have been installed, cuPSS can be tried by cloning the repository
+
+```
+git clone https://github.com/fcaballerop/cuPSS.git
+```
+
+Compile the static library by running the following in the `src` directory of the repository
+```
+cd cuPSS/src/
+nvcc -c *cpp -DWITHCUDA -O2
+nvcc -c *cu -DWITHCUDA -O2
+ar rcs libcupss.a *o
+```
+
+The library file libcupss.a can be moved to any LD_LIBRARY_PATH directory, or left there.
+
+Compile and run one the included examples
+
+```
+nvcc examples/diffusion.cpp -o diffusion -Lsrc/ -lcufft -lcurand -lfftw3f -lcupss -O2
+./diffusion
+```
+
+The executable will run and output data in directory called 'data' located where the executable is.
