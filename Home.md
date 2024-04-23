@@ -4,38 +4,6 @@ It does so by numerically integrating PDEs in Fourier space, and thus is particu
 
 cuPSS runs natively in CUDA, where 1D or 2D problems are treated as textures. This makes it potentially faster than other packages without this type of hardware acceleration.
 
-### What can it solve?
-
-cuPSS can solve a system of $N$ coupled first order PDEs. If these $N$ PDEs describe the evolution of of $N$ fields $\lbrace\phi_i\rbrace_{i=1}^N$, then the system of equations can be written as
-
-$$
-\begin{aligned}
-\partial_t \phi_1(k,t) &= F_1[\lbrace\phi_i\rbrace,\lbrace\psi_i\rbrace] + \eta_1 \\
-\vdots & \\
-\partial_t \phi_N(k,t) &= F_N[\lbrace\phi_i\rbrace,\lbrace\psi_i\rbrace] + \eta_N
-\end{aligned}
-$$
-
-where each $F_i$ represents the time evolution of each field $\phi_i$, and we allow for the presence of other nondynamic fields $\psi_i$. Likewise, the equations can be deterministic or stochastic, with noise terms $\eta_i$. As a spectral solver, it integrates the equations of motion in Fourier space and thus the equations are written for the fields in Fourier space ( $\phi(k,t)$ ).
-
-Nonlinearities are calculated pseudospectrally to avoid explicitly calculating convolutions in Fourier space. 
-
-See tutorials for example on how to write solvers using cuPSS.
-
-### How does it solve equations?
-
-The equations are integrated in time by simple Euler steps in Fourier space. Linear terms can be integrated through forward or backward steps. Nonlinear terms are integrated through forward steps. Nonlinear terms are integrated pseudospectrally, meaning, each field that is multiplied in the nonlinear term will be transformed back to real space, then the nonlinearity is computed by multiplying its components in real space, and then the result is transformed back to real space. Before the first transformation to real space, fields are dealiased. Explicitly, a nonlinear term of the form $\partial_t \phi = \ldots + L \prod_i \phi_i$, with some operator $L$ applied to the whole term is calculated in Fourier space as:
-
-$$
-\frac{\phi_{t+\Delta t}(k) - \phi_t(k)}{\Delta t} = \ldots + \tilde L \mathcal F\left[\prod_i \mathcal F^{-1}[\phi_i]\right]
-$$
-
-where $\mathcal F$ and $\mathcal F^{-1}$ are forward and backward Fourier transforms respectively. For instance, a second order nonlinearity of the form $\partial_t\phi(r,t) = \ldots + \nabla^2\left((\nabla\phi)^2\right)$ would be calculated as
-
-$$
-\frac{\phi_{t+\Delta t}(k) - \phi_t(k)}{\Delta t} = \ldots - k^2 \mathcal F\left[\mathcal F^{-1}[i k \phi_t]^2\right]
-$$
-
 ## Installation
 
 ### Dependencies
@@ -80,3 +48,35 @@ nvcc examples/diffusion.cpp -o diffusion -Lsrc/ -lcufft -lcurand -lfftw3f -lcups
 ```
 
 The executable will run and output data in directory called 'data' located where the executable is.
+
+### What can it solve?
+
+cuPSS can solve a system of $N$ coupled first order PDEs. If these $N$ PDEs describe the evolution of of $N$ fields $\lbrace\phi_i\rbrace_{i=1}^N$, then the system of equations can be written as
+
+$$
+\begin{aligned}
+\partial_t \phi_1(k,t) &= F_1[\lbrace\phi_i\rbrace,\lbrace\psi_i\rbrace] + \eta_1 \\
+\vdots & \\
+\partial_t \phi_N(k,t) &= F_N[\lbrace\phi_i\rbrace,\lbrace\psi_i\rbrace] + \eta_N
+\end{aligned}
+$$
+
+where each $F_i$ represents the time evolution of each field $\phi_i$, and we allow for the presence of other nondynamic fields $\psi_i$. Likewise, the equations can be deterministic or stochastic, with noise terms $\eta_i$. As a spectral solver, it integrates the equations of motion in Fourier space and thus the equations are written for the fields in Fourier space ( $\phi(k,t)$ ).
+
+Nonlinearities are calculated pseudospectrally to avoid explicitly calculating convolutions in Fourier space. 
+
+See tutorials for example on how to write solvers using cuPSS.
+
+### How does it solve equations?
+
+The equations are integrated in time by simple Euler steps in Fourier space. Linear terms can be integrated through forward or backward steps. Nonlinear terms are integrated through forward steps. Nonlinear terms are integrated pseudospectrally, meaning, each field that is multiplied in the nonlinear term will be transformed back to real space, then the nonlinearity is computed by multiplying its components in real space, and then the result is transformed back to real space. Before the first transformation to real space, fields are dealiased. Explicitly, a nonlinear term of the form $\partial_t \phi = \ldots + L \prod_i \phi_i$, with some operator $L$ applied to the whole term is calculated in Fourier space as:
+
+$$
+\frac{\phi_{t+\Delta t}(k) - \phi_t(k)}{\Delta t} = \ldots + \tilde L \mathcal F\left[\prod_i \mathcal F^{-1}[\phi_i]\right]
+$$
+
+where $\mathcal F$ and $\mathcal F^{-1}$ are forward and backward Fourier transforms respectively. For instance, a second order nonlinearity of the form $\partial_t\phi(r,t) = \ldots + \nabla^2\left((\nabla\phi)^2\right)$ would be calculated as
+
+$$
+\frac{\phi_{t+\Delta t}(k) - \phi_t(k)}{\Delta t} = \ldots - k^2 \mathcal F\left[\mathcal F^{-1}[i k \phi_t]^2\right]
+$$
