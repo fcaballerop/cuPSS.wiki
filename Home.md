@@ -33,8 +33,8 @@ git clone https://github.com/fcaballerop/cuPSS.git
 Compile the static library by running the following in the `src` directory of the repository
 ```
 cd cuPSS/src/
-nvcc -c *cpp -DWITHCUDA -O2
-nvcc -c *cu -DWITHCUDA -O2
+nvcc -c *cpp -O2
+nvcc -c *cu -O2
 ar rcs libcupss.a *o
 ```
 
