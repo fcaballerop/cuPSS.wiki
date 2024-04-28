@@ -22,7 +22,8 @@ Make sure the toolkit installed matches the version of the NVIDIA drivers. CUDA 
 
 A piece of cuPSS relies on the standard `filesystem` header file to create data directories. This is standard in c++17 and beyond, so compile cuPSS solvers under this standard.
 
-### Quickstart
+## Quickstart
+### Compiling cuPSS, installing system-wide
 
 Once the dependencies have been installed, cuPSS can be tried by cloning the repository
 
@@ -30,21 +31,35 @@ Once the dependencies have been installed, cuPSS can be tried by cloning the rep
 git clone https://github.com/fcaballerop/cuPSS.git
 ```
 
-Compile the static library by running the following in the `src` directory of the repository
+To compile and install system-wide, CMake can be used, run the following commands in the cuPSS directory.
 ```
-cd cuPSS/src/
-nvcc -c *cpp -O2
+mkdir build
+cd build
+cmake ../
+cmake --build .
+sudo cmake --install .
+cd ..
+```
+
+Try one of the example solvers, compile linking the appropriate libraries
+```
+nvcc examples/cahn-hilliard.cpp -lcufft -lfftw3f -lcurand -lcupss -O2 -o cahn-hilliard
+./cahn-hilliard
+```
+The output files will be in a directory called data, in the directory where the executable is. These files can be analysed or plotted with any software.
+
+### Local compilation
+If CMake is not available, or system-wide installation is not possible, cuPSS can be compiled locally int a static library to then be linked to any solver. To do so, the source files can be compiled to object files and packed into a library by running
+```
+cd src
 nvcc -c *cu -O2
-ar rcs libcupss.a *o
+ar rcs libcupss.a *.o
+cd ..
 ```
-
-The library file libcupss.a can be moved to any LD_LIBRARY_PATH directory, or left there.
-
-Compile and run one the included examples
-
+The library will be in the directory `src/`, and can be linked to any solver. The header file to include will then be in the `inc` directory. Try compiling an example solver
 ```
-nvcc examples/diffusion.cpp -o diffusion -Lsrc/ -lcufft -lcurand -lfftw3f -lcupss -O2
-./diffusion
+nvcc examples/cahn-hilliard.cpp -Lsrc/ -lcufft -lfftw3f -lcurand -lcupss -O2 -o cahn-hilliard
+./cahn-hilliard
 ```
 
 The executable will run and output data in directory called 'data' located where the executable is.
