@@ -23,13 +23,14 @@ Make sure the toolkit installed matches the version of the NVIDIA drivers. CUDA 
 A piece of cuPSS relies on the standard `filesystem` header file to create data directories. This is standard in c++17 and beyond, so compile cuPSS solvers under this standard.
 
 ## Quickstart
-### Compiling cuPSS, installing system-wide
 
 Once the dependencies have been installed, cuPSS can be tried by cloning the repository
 
 ```
 git clone https://github.com/fcaballerop/cuPSS.git
 ```
+
+### Compiling cuPSS, installing system-wide
 
 To compile and install system-wide, CMake can be used, run the following commands in the cuPSS directory.
 ```
