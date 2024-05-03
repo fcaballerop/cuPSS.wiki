@@ -1,3 +1,6 @@
+### Template
+The examples folder in the repository has a file `template.cpp` which can be used in the tutorials below.
+
 ### Diffusion in two dimensions
 This example covers the numerical integration of the equation $\partial_t u(x,t) = D\nabla^2u(x,t)$ in two spatial dimensions. See `examples/diffusion.cpp` for the full code.
 
@@ -18,15 +21,19 @@ We can now create our fields. In our case there's only one field, $u$
 system.createField("u", true);
 ```
 
-The first parameter takes a string for a name it will be identified with, the second parameter is `true` if the system is dynamic, and `false` if it it's not dynamic (not being dynamic in this context means it will not be updated through a time derivative equation, but it will be assigned a value each timestep as a function of other fields). In this case `u` is a dynamic field so it must be `true`.
+The first parameter takes a string for a name the field will be identified with, the second parameter is `true` if the system is dynamic, and `false` if it it's not dynamic (not being dynamic in this context means it will not be updated through a time derivative equation, but it will be assigned a value each timestep as a function of other fields). In this case `u` is a dynamic field so it must be `true`.
 
-Now to each field we must add its **terms**, which represent the right hand side of the evolution equation. In this case there is only one term. Since it's a linear term on the field, we have to options; we can add it as an explicit term, which will be integrated forward in each Euler step, or as an implicit term, which will be integrated backward. Due to the higher stability of a backward integration, we will do it so. This can be done by pushing a `pres` structure into the `implicit` vector of the field.
-
+The next step is to include the parameters of the model. In the equation above, the only parameter is the diffusion constant $D$, which we can add and assign a value, in this case $D=1.0$, with
 ```
-system.fields[0]->implicit.push_back({-D, 1, 0, 0, 0});
+system.addParameters("D", 1.0);
 ```
 
-This structure has five components, which define the prefactor that multiplies the field. The first component is numerical, the second is proportional to a laplacian $k^2$, the third and fourth are $x$ and $y$ derivatives $i k x$ and $i k y$ respectively, and the last term is an inverse wavenumber $1/|k|$. In this case the prefactor is $-D k^2$, and so our first component is `-D`. And the second component is the power the laplacian operator will be exponentiated by, in this case `1`.
+And finally, we add the diffusion to solve
+```
+system.addEquation("dt u + D*q^2*u = 0");
+```
+
+Since the diffusion term is in the left hand side, it will be treated implicitly by cuPSS
 
 The next step is to create an initial state. This can be done in the `real_array` member of the field. This is a `float2` array, used for Fourier transforms, that represents the _complex_ values of $u$ in real space. The second component of which must be then $0$ since it must be real. We create an initial state made of a Gaussian curve:
 
@@ -36,90 +43,86 @@ for (int j = 0; j < NY; j++)
     for (int i = 0; i < NX; i++)
     {
         int index = j * NX + i;
-        system.fields[0]->real_array[index].x = ((float)NX) * std::exp(-(((float)i - (float)NX/2.0f)*((float)i - (float)NX/2.0f) + ((float)j - (float)NY/2.0f)*((float)j - (float)NY/2.0f))/(0.1f * (float)(NX*NX)));
-        system.fields[0]->real_array[index].y = 0.0f;
+        system.fields.fieldsMap["phi"]->real_array[index].x = ((float)NX) * std::exp(-(((float)i - (float)NX/2.0f)*((float)i - (float)NX/2.0f) + ((float)j - (float)NY/2.0f)*((float)j - (float)NY/2.0f))/(0.1f * (float)(NX*NX)));
     }
 }
 ```
 
-Since this will run on GPU, we must then copy this data to its array allocated in the graphic card's memory, and Fourier transform it:
-
+Next, we need to run `prepareProblem()` on this particular evolver, it will copy the initial condition to GPU memory and precalculate all prefactor matrices:
 ```
-cudaMemcpy(system.fields[0]->real_array_d, system.fields[0]->real_array, NX*NY*sizeof(float2), cudaMemcpyHostToDevice);
-system.fields[0]->toComp();
+system.prepareProblem();
 ```
 
-We then initialize each field, which will precompute the the prefactors it will have to multiply the field with each timestep
-
+We tell cuPSS to output the field `u` to disk:
 ```
-for (int i = 0; i < system.fields.size(); i++)
-{
-    system.fields[i]->prepareDevice();
-    system.fields[i]->precalculateImplicit(system.dt);
-}
-```
-
-We then tell the evolver this one field must be written to disk
-
-```
-system.fields[0]->outputToFile = true;
+system.fieldsMap["phi"]->outputToFile = true;
 ```
 
 And finally we can integrate the equation, in this case for $50000$ timesteps:
 
 ```
 int steps = 50000;
-system.printInformation();
-
 for (int i = 0; i < steps; i++)
 {
     system.advanceTime();
 }
 ```
 
-A directory called `data` should have been created before running the code, and the values of $u$ every 100 timesteps will have been written there. This can now be plotted through any other software:
+A directory called `data` should have been created, and the values of $u$ every 100 timesteps will have been written there. This can now be plotted through any other software:
 
 ![](https://github.com/fcaballerop/cuPSS/blob/main/img/diffusion_det.gif)
 
 See [here](https://github.com/fcaballerop/cuPSS/blob/main/examples/diffusion.cpp) for full code.
 
-### Adding nonlinearities (Cahn-Hilliard equation)
+### Cahn-Hilliard equation
 
 This example will run through the integration of the Cahn-Hilliard equation to illustrate how to include nonlinear terms. The equation, in real and Fourier space, is as follows
 
 $$
 \begin{aligned}
 \partial_t \phi(r,t) & = \nabla^2\left(a\phi+b\phi^3 - K \nabla^2\phi\right)\\
-\partial_t \phi(k,t) & = -(a k^2 + K k^4)\phi(k,t) - b k^2 \mathcal F[\phi(r,t)^2]
+\partial_t \phi(q,t) & = -(a q^2 + K q^4)\phi(q,t) - b q^2 \mathcal F[\phi(r,t)^3]
 \end{aligned}
 $$
 
-As in the previous example, we have a single field. In this case, there two linear terms that we will add _implicitly_, proportional to $a$ and $K$:
+As in the previous example, we have a single field, and now three parameters:
 
 ```
 system.createField("phi", true);
 
-system.fields[0]->implicit.push_back({1.0f, 1, 0, 0, 0});
-system.fields[0]->implicit.push_back({-1.0f, 2, 0, 0, 0});
+system.addParameter("a", -1.0f);
+system.addParameter("b", 1.0f);
+system.addParameter("k", 4.0f);
 ```
 
-These two numerical prefactors are equivalent to $a=-1$ and $K=1$, and thus describes phase separation.
-
-The nonlinear term cannot be added implicitly, and must be added through the `createTerm` method:
-
+The equation can be introduced through the `addEquation` function, where the two linear terms can be introduced implicitly (by writing them in the left hand side), and the nonlinearity must be treated explicitly (writing it in the right hand side)
 ```
-system.createTerm("phi", {{-1.0f, 1, 0, 0, 0}}, {"phi", "phi", "phi"});
+system.addEquation("dt phi + ( a *q^2 + k*q^4)*phi= - b* q^2* phi^3 ");
 ```
 
-The first argument is the field we're adding the term to, in this case `phi`. The second argument is a vector of prefactors $p_i$, while the third is a vector of fields $\phi_i$. The way this is interpreted is that the time evolution of `phi` has a term of the form $\partial_t \phi = \ldots + (\sum_i p_i)\mathcal F[\prod_i \phi_i]$, where $\mathcal F$ is a Fourier transform. In this case, there is only one prefactor: $-1.0 k^2$, and the product of 3 fields, $\phi^3$. The evolver will then transform `phi` to real space, cube it, and transform the result back to Fourier space. This allows us to use the fact that Fourier transform are faster than generic convolutions.
+We can initialize the system to have a random initial state,
+```
+system.initializeUniformNoise("phi", 0.01);
+```
 
-The rest of the code is as in the previous example. If we initialize with a random small noise, and run it, we would obtain something like this:
+And finally we can prepare the problem and run the integration
+```
+system.setOutputField("phi", true);
+
+system.prepareProblem();
+
+int steps = 100000;
+for (int i = 0; i < steps; i++)
+{
+    system.advanceTime();
+}
+```
 
 ![](https://github.com/fcaballerop/cuPSS/blob/main/img/modelb.gif)
 
-See [here](https://github.com/fcaballerop/cuPSS/blob/main/examples/modelb.cpp) for the full code.
+See [here](https://github.com/fcaballerop/cuPSS/blob/main/examples/cahn-hilliard.cpp) for the full code.
 
-### Static fields (Cahn-Hilliard + flow)
+### Static fields (Cahn-Hilliard + flow = Model H)
 
 Some problems involve fields that do not follow a dynamic equation of the form $\partial_t\psi = \ldots$, but are simply defined statically through the rest of the fields: $\psi = F[\lbrace\phi_i\rbrace,\lbrace\psi_i\rbrace]$.
 
