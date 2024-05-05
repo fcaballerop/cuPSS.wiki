@@ -7,21 +7,21 @@ This example covers the numerical integration of the equation $\partial_t u(x,t)
 As a spectral solver, we must write the equation in Fourier space, so we are solving
 
 $$
-\partial_t u(k,t) = -D k^2 u(k,t).
+\partial_t u(q,t) = -D k^2 u(q,t).
 $$
 
 We must first create an evolver, responsible for storing an index of all fields, and evolving the system in time.
 ```
 evolver system(1, 256, 256, 1.0f, 1.0f, 0.1f, 100);
 ```
-The first parameter is either `0` if we want the evolver to run in the integrator on the CPU, or `1` to run it on the GPU. The next two parameters are the size of the system, in this case a $256\times 256$ square lattice. The next two parameters are the size of each lattice site, in this case both are $1.0$ and thus this is our unit of measurement. The next parameter is the size of each timestep, in this case $\Delta t = 0.1$, and the last parameter tells the evolver how often to write out data to disk, in this case it will do so every 100 timesteps.
+The first parameter is either `0` if we want the evolver to run on the CPU, or `1` to run it on the GPU. The next two parameters are the size of the system, in this case a $256\times 256$ square lattice. The next two parameters are the size of each lattice site, in this case both are $1.0$ and thus this is our unit of measurement. The next parameter is the size of each timestep, in this case $\Delta t = 0.1$, and the last parameter tells the evolver how often to write out data to disk, in this case it will do so every 100 timesteps.
 
-We can now create our fields. In our case there's only one field, $u$
+We can now create our fields. In this case there's only one field, $u$
 ```
 system.createField("u", true);
 ```
 
-The first parameter takes a string for a name the field will be identified with, the second parameter is `true` if the system is dynamic, and `false` if it it's not dynamic (not being dynamic in this context means it will not be updated through a time derivative equation, but it will be assigned a value each timestep as a function of other fields). In this case `u` is a dynamic field so it must be `true`.
+The first parameter takes a string for a name the field will be identified with, the second parameter is `true` if the system is dynamic, and `false` if it's not dynamic (not being dynamic in this context means it will not be updated through a time derivative equation, but it will be assigned a value each timestep as a function of other fields). In this case `u` is a dynamic field since it obeys an equation through partial time derivatives so it must be `true`.
 
 The next step is to include the parameters of the model. In the equation above, the only parameter is the diffusion constant $D$, which we can add and assign a value, in this case $D=1.0$, with
 ```
