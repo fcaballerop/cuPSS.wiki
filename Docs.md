@@ -15,10 +15,24 @@ This class contains a list of fields and is responsible for updating all fields 
 
 **Public methods**
 
-* `evolver(bool cuda, int sx, int sy, float dx, float dy, float dt, int saveFreq)`: evolver constructor, its parameters are:
+* `evolver(bool cuda, int sx, float dx, float dt, int saveFreq)`: evolver constructor for a 1D system, its parameters are:
+  * `cuda`: sets whether the evolver will run on GPU (`cuda=true`) or CPU (`false`)
+  * `sx`: size of the system. For one-dimensional problems.
+  * `dx`: size of each lattice site
+  * `dt`: size of the timestep
+  * `saveFreq`: The evolver will save the state of its fields every `saveFreq` timesteps
+
+* `evolver(bool cuda, int sx, int sy, float dx, float dy, float dt, int saveFreq)`: evolver constructor for a 2D system, its parameters are:
   * `cuda`: sets whether the evolver will run on GPU (`cuda=true`) or CPU (`false`)
   * `sx` and `sy`: size of the system in $x$ and $y$. For one-dimensional problems, `sy` must be set to `1`.
   * `dx` and `dy`: size of each lattice site
+  * `dt`: size of the timestep
+  * `saveFreq`: The evolver will save the state of its fields every `saveFreq` timesteps
+
+* `evolver(bool cuda, int sx, int sy, float dx, float dy, float dt, int saveFreq)`: evolver constructor for a 3D system, its parameters are:
+  * `cuda`: sets whether the evolver will run on GPU (`cuda=true`) or CPU (`false`)
+  * `sx`, `sy` and `sz`: size of the system in $x$, $y$, and $z$.
+  * `dx`, `dy` and `dz`: size of each lattice site
   * `dt`: size of the timestep
   * `saveFreq`: The evolver will save the state of its fields every `saveFreq` timesteps
 
@@ -26,7 +40,8 @@ This class contains a list of fields and is responsible for updating all fields 
   * `name`: string the field is identified with. Two fields should not have the same name
   * `isDynamic`: `true` if the field is updated through time derivatives, `false` if its value is computed every timestep as a function of the rest of the fields.
 
-* `int createTerm(std::string field, const std::vector<pres> &prefactors, const std::vector<std::string> &product)`: creates a new term associated to one of the existing fields
-  * `field`: string with the name of the field this term is associated to
-  * `prefactors`: vector of pres structures, the sum of which is the prefactor to this term in Fourier space
-  * `product`: vector of strings associated to fields, the product of which makes the term. For linear terms, the vector contains only one component.
+* `int addParameter(std::string name, float value)`: adds a parameter to the map of parameters, with name "name" and value "value", to be used when adding equations.
+  * `name`: string with the name of the parameter
+  * `value`: numerical value
+
+* `in addEquation()`
