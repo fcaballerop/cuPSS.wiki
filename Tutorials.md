@@ -181,7 +181,7 @@ system.addEquation("vx * (friction + eta*q^2) = -iqx*P + iqx*sigxx + iqy*sigxy")
 system.addEquation("vy * (friction + eta*q^2) = -iqy*P + iqx*sigxy - iqy*sigxx");
 ```
 
-See a full version of this code [here](https://github.com/fcaballerop/cuPSS/blob/main/examples/modelh.cpp).
+See a full version of this code [here](https://github.com/fcaballerop/cuPSS/blob/main/examples/modelh_base.cpp).
 
 ### Adding noise
 
