@@ -193,6 +193,12 @@ system.addNoise("phi", "D");
 
 where the first parameter is the name of the field we generate a noise for, and the second parameter describes its variance.
 
+The second argument accepts factor of `q^2n` or `1/q`. For instance, a conserved noise $\eta$ with variance $\langle \eta(q,t)\eta(q',t')=2Dq^2\delta^{(d)}(q+q')\delta(t-t')$ can be implemented by
+
+```
+system.addNoise("phi", "D*q^2");
+```
+
 ### Callback functions
 
 cuPSS can accept callback functions for each field, in both its Fourier and real space values. This callback functions will be called every timestep by the evolver. We show here one example, in order to create noise correlated in space. To create a 2D noise with a correlation length $\lambda$, we can generate a Gaussian white noise, $\eta(q,t)$, and multiply it with a Gaussian filter with variance $\lambda$.
