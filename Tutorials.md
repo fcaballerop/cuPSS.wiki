@@ -35,7 +35,7 @@ system.addEquation("dt u + D*q^2*u = 0");
 
 Since the diffusion term is in the left hand side, it will be treated implicitly by cuPSS
 
-The next step is to create an initial state. This can be done in the `real_array` member of the field. This is a `float2` array, used for Fourier transforms, that represents the _complex_ values of $u$ in real space. The second component of which must be then $0$ since it must be real. We create an initial state made of a Gaussian curve:
+The next step is to create an initial state. This can be done in the `real_array` member of the field. This is a `float2` array, used for Fourier transforms, that represents the _complex_ values of $u$ in real space. The second component of which must be then $0$ since it must be real. We create an initial state made of a Gaussian curve (i.e. $u(r,t=0) = A \exp(-|r-r_0|^2/\sigma^2)$):
 
 ```
 for (int j = 0; j < NY; j++)
