@@ -7,7 +7,7 @@ This example covers the numerical integration of the equation $\partial_t u(x,t)
 As a spectral solver, we must write the equation in Fourier space, so we are solving
 
 $$
-\partial_t u(q,t) = -D k^2 u(q,t).
+\partial_t u(q,t) = -D q^2 u(q,t).
 $$
 
 We must first create an evolver, responsible for storing an index of all fields, and evolving the system in time.
