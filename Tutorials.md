@@ -10,11 +10,15 @@ $$
 \partial_t u(q,t) = -D q^2 u(q,t).
 $$
 
-We must first create an evolver, responsible for storing an index of all fields, and evolving the system in time.
+We must first create an evolver, responsible for storing an index of all fields, and evolving the system in time. There are three possible constructors depending on whether the system is 1D, 2D or 3D.
 ```
-evolver system(1, 256, 256, 1.0f, 1.0f, 0.1f, 100);
+evolver system(1, 256, 1.0, 0.1, 100);
+evolver system(1, 256, 256, 1.0, 1.0, 0.1, 100);
+evolver system(1, 256, 256, 256,
+                  1.0, 1.0, 1.0,
+                  0.1, 100);
 ```
-The first parameter is either `0` if we want the evolver to run on the CPU, or `1` to run it on the GPU. The next two parameters are the size of the system, in this case a $256\times 256$ square lattice. The next two parameters are the size of each lattice site, in this case both are $1.0$ and thus this is our unit of measurement. The next parameter is the size of each timestep, in this case $\Delta t = 0.1$, and the last parameter tells the evolver how often to write out data to disk, in this case it will do so every 100 timesteps.
+For the rest of this tutorial we will use the second option, for a 2D system. The first parameter is either `0` if we want the evolver to run on the CPU, or `1` to run it on the GPU. The next one to three parameters are the size of the system, in this case a $256\times 256$ square lattice. The next one to three parameters are the size of each lattice site, in this case both are $1.0$ and thus this is our unit of measurement. The next parameter is the size of each timestep, in this case $\Delta t = 0.1$, and the last parameter tells the evolver how often to write out data to disk, in this case it will do so every 100 timesteps.
 
 We can now create our fields. In this case there's only one field, $u$
 ```
@@ -28,12 +32,12 @@ The next step is to include the parameters of the model. In the equation above, 
 system.addParameters("D", 1.0);
 ```
 
-And finally, we add the diffusion to solve
+And finally, we add the diffusion equation to solve, written in Fourier space, where `q` is the wavevector
 ```
 system.addEquation("dt u + D*q^2*u = 0");
 ```
 
-Since the diffusion term is in the left hand side, it will be treated implicitly by cuPSS
+Since the diffusion term is in the left hand side, it will be treated implicitly in time by cuPSS.
 
 The next step is to create an initial state. This can be done in the `real_array` member of the field. This is a `float2` array, used for Fourier transforms, that represents the _complex_ values of $u$ in real space. The second component of which must be then $0$ since it must be real. We create an initial state made of a Gaussian curve (i.e. $u(r,t=0) = A e^{(-|r-r_0|^2/\sigma^2)}$ ):
 
@@ -55,7 +59,7 @@ system.prepareProblem();
 
 We tell cuPSS to output the field `u` to disk:
 ```
-system.fieldsMap["phi"]->outputToFile = true;
+system.setOutputField("phi", true);
 ```
 
 And finally we can integrate the equation, in this case for $50000$ timesteps:
