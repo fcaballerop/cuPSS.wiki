@@ -213,3 +213,25 @@ system.addNoise("phi", "D*q^2");
 ### Callback functions
 
 cuPSS can accept callback functions for each field, in both its Fourier and real space values. This callback functions will be called every timestep by the evolver. We show here one example, in order to create noise correlated in space. To create a 2D noise with a correlation length $\lambda$, we can generate a Gaussian white noise, $\eta(q,t)$, and multiply it with a Gaussian filter with variance $\lambda$.
+
+### Changing parameters dynamically
+
+Numerical parameters can be changed during the course of an integration using the evolver method `evolver::updateParameter`. When one `evolver` is created, a file will be saved by default in `data/parameter_list.txt.0`. If parameters are changed, new files will be created with the new parameters `data/parameter_list.txt.X`, where `X` is the timestep at which parameters were changed. `evolver::updateParameter` takes two arguments; the name of the parameter and its new value. For instance, a diffusion equation solver where the diffusion constant is doubled after half of the simulation might look like
+
+```
+evolver system(RUN_GPU, NX, NY, 1.0f, 1.0f, 0.1f, 100);
+system.createField("phi", true);
+system.addParameter("D", 1.0);
+system.addEquation("dt phi +D*q^2 = 0");
+
+system.prepareProblem();
+system.setOutputField("phi", true);
+
+int steps = 50000;
+
+for (int i = 0; i < steps/2; i++)
+    system.advanceTime();
+system.updateParameter("D", 2.0);
+for (int i = 0; i < steps/2; i++)
+    system.advanceTime();
+```
