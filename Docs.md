@@ -44,4 +44,34 @@ This class contains a list of fields and is responsible for updating all fields 
   * `name`: string with the name of the parameter
   * `value`: numerical value
 
-* `in addEquation()`
+* `int addEquation(std::string equation)`: passes equation to the parser, will throw errors and stop the program if there is any parsing error.
+
+* `int addNoise(std::string field, std::string noise)`: adds stochastic noise to a field
+  * `field`: name of the field to add stochasticity to
+  * `noise`: string with the variance of the noise, for instance `noise="D"` will add a variance of parameter `D`, `noise=D*q^2` will add a wavelength-dependent variance.
+
+* `float getParameter(std::string name)`: returns value of parameter `name` 
+
+* `int existsField(std::string name)`: returns `1` if field `name` exists, `0` otherwise
+
+* `int advanceTime()`: advances the evolver one timestep
+
+* `void writeOut()`: writes all writeable fields to disk
+
+* `void copyAllDataToHost()`: when running on GPU copies all field values to RAM
+
+* `void setOutputField(std::string field, bool value)`: if `value` is true, field `field` will be written out to disk
+
+* `int udpateParameter(std::string name, float value)`: it changes the value of the parameter `name` to `value`
+
+* `void initializeUniform(std::string field, float value)`: sets the field `field` to `value` at every point in space
+
+* `void initializeUniformNoise(std::string field, float value)`: sets the field `field` to a random value between `-value` and `value` at each point in space.
+
+* `void initializeNormalNoise(std::string field, float mean, float var)`: sets the field `field` to a random value sampled from a uniform distribution with mean `mean` and variance `var`
+
+* `void initializeHalfSystem(std::string field, float val1, float val2, float interface_width, int direction)`:
+
+* `void initializeDroplet(std::string field, float val_in, float val_out, float radius, float interface_width, float center_x, float center_y, float center_z)`:
+
+* `void addDroplet(std::string field, float value, float radius, float interface_width, float center_x, float center_y, float center_z)`:
