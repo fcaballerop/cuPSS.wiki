@@ -64,6 +64,14 @@ This class contains a list of fields and is responsible for updating all fields 
 
 * `int udpateParameter(std::string name, float value)`: it changes the value of the parameter `name` to `value`
 
+* `int getSystemSizeX()`: returns number of lattice sites in X axis
+* `int getSystemSizeY()`: returns number of lattice sites in Y axis
+* `int getSystemSizeZ()`: returns number of lattice sites in Z axis
+
+* `int getSystemPhysicalSizeX()`: returns physical system size in X axis
+* `int getSystemPhysicalSizeY()`: returns physical system size in Y axis
+* `int getSystemPhysicalSizeZ()`: returns physical system size in Z axis
+
 * `void initializeUniform(std::string field, float value)`: sets the field `field` to `value` at every point in space
 
 * `void initializeUniformNoise(std::string field, float value)`: sets the field `field` to a random value between `-value` and `value` at each point in space.
