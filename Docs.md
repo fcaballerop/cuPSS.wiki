@@ -86,7 +86,7 @@ This class contains a list of fields and is responsible for updating all fields 
 
 ## `field` class
 
-This class pointers to the allocated memory of the field in RAM and video memory, Fourier transform plans, and a collection of the implicit and explicit terms that define the equation of the field. Objects of this class do not usually need to be interacted with by the user, which interacts with the system mostly through the evolver method.
+This class holds pointers to the allocated memory of the field in RAM and video memory, Fourier transform plans, and a collection of the implicit and explicit terms that define the equation of the field. Objects of this class do not usually need to be interacted with by the user, which interacts with the system mostly through the evolver method.
 
 **Public members**
 
