@@ -83,3 +83,14 @@ This class contains a list of fields and is responsible for updating all fields 
 * `void initializeDroplet(std::string field, float val_in, float val_out, float radius, float interface_width, float center_x, float center_y, float center_z)`:
 
 * `void addDroplet(std::string field, float value, float radius, float interface_width, float center_x, float center_y, float center_z)`:
+
+## `field` class
+
+This class pointers to the allocated memory of the field in RAM and video memory, Fourier transform plans, and a collection of the implicit and explicit terms that define the equation of the field. Objects of this class do not usually need to be interacted with by the user, which interacts with the system mostly through the evolver method.
+
+**Public members**
+
+* `bool hasCB`: if set to `true`, the function pointed by `callback` will be called on this field every timestep
+* `void (*callback) (evolver *ev, float2 *field, int sx, int sy, int sz)`: pointer to a function that will be called every timestep if `hasCB` is true, passing a pointer to the evolver and to the field.
+* `bool hasCBFourier`: if set to `true`, the function pointed by `callback` will be called on the Fourier transform of this field every timestep
+* `void (*callbackFourier) (evolver *ev, float2 *field, int sx, int sy, int sz)`: pointer to a function that will be called every timestep if `hasCBFourier` is true, passing a pointer to the evolver and to the field in Fourier space.
