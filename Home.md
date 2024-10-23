@@ -53,7 +53,7 @@ The output files will be in a directory called data, in the directory where the 
 If CMake is not available, or system-wide installation is not possible, cuPSS can be compiled locally int a static library to then be linked to any solver. To do so, the source files can be compiled to object files and packed into a library by running
 ```
 cd src
-nvcc -c *cu -O2
+nvcc -c *cu *cpp -O2
 ar rcs libcupss.a *.o
 cd ..
 ```
